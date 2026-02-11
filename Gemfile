@@ -26,7 +26,7 @@ gem "faraday", "~> 2.11"
 gem "nokogiri", "~> 1.16"
 
 # Background jobs with Redis
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.0"
 gem "connection_pool", "~> 2.4"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
