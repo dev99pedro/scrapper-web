@@ -1,0 +1,166 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+:root {
+	color-scheme: light;
+	--bg: #f4f2ee;
+	--card: #ffffff;
+	--text: #1f1f1f;
+	--muted: #6b6b6b;
+	--accent: #0b6e4f;
+	--accent-dark: #0a5b42;
+	--border: #e3ded6;
+	--danger: #b42318;
+}
+
+body {
+	margin: 0;
+	font-family: "Georgia", "Times New Roman", serif;
+	background: radial-gradient(circle at top, #faf7f2, var(--bg));
+	color: var(--text);
+}
+
+.container {
+	width: min(960px, 92vw);
+	margin: 0 auto;
+	padding: 24px 0;
+}
+
+.topbar {
+	background: var(--card);
+	border-bottom: 1px solid var(--border);
+}
+
+.brand {
+	margin: 0;
+	font-size: 22px;
+	letter-spacing: 1px;
+}
+
+.nav {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	margin-top: 12px;
+	flex-wrap: wrap;
+}
+
+.nav-link {
+	text-decoration: none;
+	color: var(--accent);
+	font-weight: 600;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	padding: 0;
+}
+
+.nav-link:hover {
+	color: var(--accent-dark);
+}
+
+.nav-email {
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.flash {
+	padding: 12px 16px;
+	border-radius: 10px;
+	margin-bottom: 16px;
+	background: var(--card);
+	border: 1px solid var(--border);
+}
+
+.flash-alert {
+	border-color: #f2c2be;
+	color: var(--danger);
+}
+
+.card {
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 16px;
+	padding: 20px;
+	margin-bottom: 16px;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.card h2 {
+	margin-top: 0;
+}
+
+.form-field {
+	margin-bottom: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+input, textarea {
+	padding: 10px 12px;
+	border-radius: 8px;
+	border: 1px solid var(--border);
+	font-size: 14px;
+}
+
+.button {
+	display: inline-block;
+	padding: 10px 14px;
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: 8px;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.button:hover {
+	background: var(--accent-dark);
+}
+
+.task-grid {
+	display: grid;
+	gap: 16px;
+}
+
+.status {
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	background: #efeae1;
+	color: var(--muted);
+	display: inline-block;
+}
+
+.status.completed { background: #d5f2e3; color: #0f5132; }
+.status.processing { background: #fff2c4; color: #7c5c00; }
+.status.failed { background: #fbe2e0; color: #a61e13; }
+.status.pending { background: #e6e1d9; color: #5b5b5b; }
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.table th, .table td {
+	padding: 10px 8px;
+	border-bottom: 1px solid var(--border);
+	text-align: left;
+}
+
+.muted {
+	color: var(--muted);
+}

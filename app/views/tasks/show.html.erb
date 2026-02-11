@@ -1,0 +1,26 @@
+<div class="card">
+  <h2><%= @task.title %></h2>
+  <p class="muted"><%= @task.description.presence || "Sem descricao" %></p>
+  <p><strong>Status:</strong> <span class="status <%= @task.status %>"><%= @task.status %></span></p>
+  <p><strong>URL:</strong> <%= link_to @task.url, @task.url, target: "_blank", rel: "noopener" %></p>
+
+  <hr>
+
+  <h3>Resultado</h3>
+  <% if @task.completed? %>
+    <p><strong>Marca:</strong> <%= @task.brand || "-" %></p>
+    <p><strong>Modelo:</strong> <%= @task.vehicle_model || "-" %></p>
+    <p><strong>Preco:</strong> <%= @task.price || "-" %></p>
+    <p><strong>Concluida em:</strong> <%= l(@task.completed_at, format: :short) if @task.completed_at %></p>
+  <% elsif @task.failed? %>
+    <p class="muted">Falha ao coletar.</p>
+    <p><strong>Erro:</strong> <%= @task.error_message %></p>
+  <% else %>
+    <p class="muted">Processando. Recarregue em alguns instantes.</p>
+  <% end %>
+
+  <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+    <%= link_to "Voltar", tasks_path, class: "button" %>
+    <%= button_to "Excluir", task_path(@task), method: :delete, class: "button", data: { turbo_confirm: "Deseja excluir a tarefa?" } %>
+  </div>
+</div>

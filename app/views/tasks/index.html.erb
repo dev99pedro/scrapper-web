@@ -1,0 +1,31 @@
+<div class="card">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <h2>Tarefas de scraping</h2>
+    <%= link_to "Nova tarefa", new_task_path, class: "button" %>
+  </div>
+
+  <% if @tasks.empty? %>
+    <p class="muted">Nenhuma tarefa criada ainda.</p>
+  <% else %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Titulo</th>
+          <th>Status</th>
+          <th>Criada em</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @tasks.each do |task| %>
+          <tr>
+            <td><%= task.title %></td>
+            <td><span class="status <%= task.status %>"><%= task.status %></span></td>
+            <td><%= l(task.created_at, format: :short) %></td>
+            <td><%= link_to "Ver", task_path(task) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

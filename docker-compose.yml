@@ -1,0 +1,184 @@
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      AUTH_BASE_URL: ${AUTH_BASE_URL}
+      NOTIFICATIONS_BASE_URL: ${NOTIFICATIONS_BASE_URL}
+      SCRAPER_BASE_URL: ${SCRAPER_BASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      REDIS_URL: ${REDIS_URL}
+    command: bash -lc "rm -f /app/tmp/pids/server.pid; bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      auth:
+        condition: service_started
+      notifications:
+        condition: service_started
+      scraper:
+        condition: service_started
+
+  sidekiq:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      AUTH_BASE_URL: ${AUTH_BASE_URL}
+      NOTIFICATIONS_BASE_URL: ${NOTIFICATIONS_BASE_URL}
+      SCRAPER_BASE_URL: ${SCRAPER_BASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      REDIS_URL: ${REDIS_URL}
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  auth:
+    build:
+      context: ./auth_service
+      dockerfile: Dockerfile.dev
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${AUTH_DB_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      REDIS_URL: ${REDIS_URL}
+    command: bash -lc "rm -f /app/tmp/pids/server.pid; bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    volumes:
+      - ./auth_service:/app
+    ports:
+      - "3001:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  notifications:
+    build:
+      context: ./notifications_service
+      dockerfile: Dockerfile.dev
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${NOTIFICATIONS_DB_NAME}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      REDIS_URL: ${REDIS_URL}
+    command: bash -lc "rm -f /app/tmp/pids/server.pid; bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    volumes:
+      - ./notifications_service:/app
+    ports:
+      - "3002:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  scraper:
+    build:
+      context: ./scraper_service
+      dockerfile: Dockerfile.dev
+    environment:
+      WEBMOTORS_USER_AGENT: ${WEBMOTORS_USER_AGENT}
+      WEBMOTORS_COOKIES: ${WEBMOTORS_COOKIES}
+      WEBMOTORS_USE_PLAYWRIGHT: ${WEBMOTORS_USE_PLAYWRIGHT}
+      PLAYWRIGHT_CLI_EXECUTABLE_PATH: ${PLAYWRIGHT_CLI_EXECUTABLE_PATH}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${SCRAPER_DB_NAME}
+      NOTIFICATIONS_BASE_URL: ${NOTIFICATIONS_BASE_URL}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      REDIS_URL: ${REDIS_URL}
+    command: bash -lc "rm -f /app/tmp/pids/server.pid; bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    volumes:
+      - ./scraper_service:/app
+    ports:
+      - "3003:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      notifications:
+        condition: service_started
+
+  scraper_sidekiq:
+    build:
+      context: ./scraper_service
+      dockerfile: Dockerfile.dev
+    environment:
+      WEBMOTORS_USER_AGENT: ${WEBMOTORS_USER_AGENT}
+      WEBMOTORS_COOKIES: ${WEBMOTORS_COOKIES}
+      WEBMOTORS_USE_PLAYWRIGHT: ${WEBMOTORS_USE_PLAYWRIGHT}
+      PLAYWRIGHT_CLI_EXECUTABLE_PATH: ${PLAYWRIGHT_CLI_EXECUTABLE_PATH}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${SCRAPER_DB_NAME}
+      NOTIFICATIONS_BASE_URL: ${NOTIFICATIONS_BASE_URL}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      REDIS_URL: ${REDIS_URL}
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    volumes:
+      - ./scraper_service:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      notifications:
+        condition: service_started
+
+volumes:
+  postgres_data:
