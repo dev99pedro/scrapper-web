@@ -8,13 +8,19 @@
 
   <h3>Resultado</h3>
   <% if @task.completed? %>
-    <p><strong>Marca:</strong> <%= @task.brand || "-" %></p>
-    <p><strong>Modelo:</strong> <%= @task.vehicle_model || "-" %></p>
-    <p><strong>Preco:</strong> <%= @task.price || "-" %></p>
+    <p><strong>Marca:</strong> <%= @task.brand.presence || "Nao foi possivel obter" %></p>
+    <p><strong>Modelo:</strong> <%= @task.vehicle_model.presence || "Nao foi possivel obter" %></p>
+    <p><strong>Preco:</strong> <%= @task.price.presence || "Nao foi possivel obter" %></p>
     <p><strong>Concluida em:</strong> <%= l(@task.completed_at, format: :short) if @task.completed_at %></p>
   <% elsif @task.failed? %>
-    <p class="muted">Falha ao coletar.</p>
-    <p><strong>Erro:</strong> <%= @task.error_message %></p>
+    <div class="info-box">
+      <p><strong>Falha ao coletar.</strong> O site alvo apresentou bloqueio anti-bot durante a coleta.</p>
+      <p class="muted">Abaixo ficam os campos esperados, mas nao foi possivel obter dados desta URL.</p>
+    </div>
+    <p><strong>Marca:</strong> Nao foi possivel obter</p>
+    <p><strong>Modelo:</strong> Nao foi possivel obter</p>
+    <p><strong>Preco:</strong> Nao foi possivel obter</p>
+    <p><strong>Erro:</strong> <%= @task.error_message.presence || "Bloqueio anti-bot durante a requisicao" %></p>
   <% else %>
     <p class="muted">Processando. Recarregue em alguns instantes.</p>
   <% end %>

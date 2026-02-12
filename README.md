@@ -45,6 +45,7 @@ Opcionalmente:
 3. Job async coleta marca, modelo e preco
 4. Notificacoes sao armazenadas no banco do `notifications_service`
 
+
 ## Docker
 Requisitos: Docker e Docker Compose instalados.
 
