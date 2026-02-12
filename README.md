@@ -45,6 +45,25 @@ Opcionalmente:
 3. Job async coleta marca, modelo e preco
 4. Notificacoes sao armazenadas no banco do `notifications_service`
 
+## Limitacao encontrada: bloqueio anti-scraping
+Durante os testes, foi identificado que o site alvo pode aplicar mecanismos
+anti-bot (ex.: bloqueio de requests automatizadas, CAPTCHA ou respostas
+inconsistentes para trafego nao-humano). Esse cenario foi tratado como parte do
+desafio.
+
+### Decisao adotada neste projeto
+- O sistema **nao tenta contornar protecoes do site** de forma indevida.
+- Quando ha bloqueio, a tarefa e marcada como falha/sem dados e o evento fica
+	registrado para observabilidade.
+- A arquitetura permanece desacoplada: o `scraper_service` pode ser substituido
+	por outro coletor sem impactar autenticacao/notificacoes.
+
+
+### Observacao importante
+Este projeto tem foco educacional/avaliativo. Em cenario real, o recomendado e
+sempre respeitar termos de uso, `robots.txt`, limites legais e acordos de
+consumo de dados.
+
 
 ## Docker
 Requisitos: Docker e Docker Compose instalados.
