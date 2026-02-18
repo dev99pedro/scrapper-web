@@ -23,7 +23,7 @@ gem "jwt", "~> 2.8"
 gem "faraday", "~> 2.11"
 
 # HTML parsing for web scraping
-gem "nokogiri", "~> 1.16"
+gem "nokogiri", "~> 1.19"
 
 # Background jobs with Redis
 gem "sidekiq", "~> 7.3"
