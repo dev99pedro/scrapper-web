@@ -20,7 +20,7 @@ gem "jbuilder"
 # Authentication and API communication
 gem "bcrypt", "~> 3.1"
 gem "jwt", "~> 2.8"
-gem "faraday", "~> 2.11"
+gem "faraday", "~> 2.14"
 
 # HTML parsing for web scraping
 gem "nokogiri", "~> 1.16"
